@@ -21,4 +21,6 @@ La voz es la de tu navegador. Opcional: voz neuronal local en [`voz-avanzada/`](
 ## Pendiente antes de publicar
 Ver [`PENDIENTE.md`](PENDIENTE.md).
 
+Código y reportes de errores: https://github.com/voce23/panozin_voice
+
 *Proyecto independiente, sin relación con YouTube ni Google.* Licencia MIT.

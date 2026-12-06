@@ -4,6 +4,7 @@
   "version": "1.0.0",
   "description": "__MSG_extDescription__",
   "default_locale": "es",
+  "homepage_url": "https://github.com/voce23/panozin_voice",
   "icons": { "16": "icono16.png", "32": "icono32.png", "48": "icono48.png", "128": "icono128.png" },
   "permissions": ["storage"],
   "host_permissions": ["https://www.youtube.com/*"],

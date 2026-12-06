@@ -11,7 +11,7 @@
 - Modo avanzado (opcional): si tú instalas el servidor de voz local, la extensión le habla únicamente en `127.0.0.1` (tu propia computadora). Solo se pide ese permiso si tú lo aceptas.
 - No se vende ni se comparte ninguna información, porque no se tiene ninguna.
 
-Contacto: abre una incidencia en la página del proyecto.
+Contacto: abre una incidencia en https://github.com/voce23/panozin_voice/issues
 
 ## English
 **panozin_voice does not collect, store or transmit personal data.** No accounts, ads, analytics or servers of our own.
@@ -21,3 +21,5 @@ Contacto: abre una incidencia en la página del proyecto.
 - Your settings are stored **only in your browser** (`storage.local`) and never sent anywhere.
 - Advanced mode (optional): if you install the local voice server yourself, the extension talks only to `127.0.0.1` (your own computer), and only if you grant that permission.
 - Nothing is sold or shared, because nothing is collected.
+
+Contact: open an issue at https://github.com/voce23/panozin_voice/issues
