@@ -94,7 +94,7 @@ test('con la voz local encendida usa Piper, precarga y respeta el tiempo libre',
   M.v.paused = false; M.v.currentTime = 0.55; await espera(400);
   assert.equal(M.R.audios.length, 1, 'no sonó la voz local');
   assert.equal(M.R.habladas.length, 0, 'usó la voz del navegador');
-  const t0 = M.R.tts.find((m) => m.texto === 'Hola a todos.'); assert.ok(t0 && t0.max === 2.7, 'tiempo libre mal (2,5 s + 8 % de margen): ' + JSON.stringify(t0));
+  const t0 = M.R.tts.find((m) => m.texto === 'Hola a todos.'); assert.ok(t0 && t0.max === 2.38, 'tiempo libre mal (2,5 s al 95 %): ' + JSON.stringify(t0));
   assert.ok(M.R.tts.some((m) => m.texto === 'Este mapa es enorme.'), 'no precargó la siguiente frase');
   M.dom.window.close();
 });
@@ -148,7 +148,7 @@ test('si la voz se atrasa, el video va más lento y después vuelve a su velocid
   assert.equal(M.R.audios.length, 1, 'no empezó a hablar');
   for (let x = 0.8; x <= 2.81; x += 0.25) { M.v.currentTime = x; await espera(90); }   // el video avanza poco a poco
   await espera(150);
-  assert.equal(M.v.playbackRate, 0.75, 'no frenó el video aunque la voz va atrasada');
+  assert.equal(M.v.playbackRate, 0.5, 'no frenó el video aunque la voz va atrasada');
   await espera(3200);
   assert.equal(M.v.playbackRate, 1, 'no devolvió la velocidad');
   M.dom.window.close();
@@ -230,5 +230,16 @@ test('si la voz natural falla 3 veces, sigue con la del navegador y lo dice', as
   for (const t of [0.55, 3.05, 20.05]) { M.v.currentTime = t; await espera(1000); }
   for (let i = 0; i < 60 && !/no responde/.test(M.estado()); i++) await espera(100);
   assert.match(M.estado(), /no responde: sigo con la del navegador/);
+  M.dom.window.close();
+});
+
+test('con la voz natural manda un latido al fondo mientras dobla (para que no la apaguen por inactividad) y lo para al apagar', async () => {
+  const M = montar({ neuronal: { 'n-hombre': true } });
+  M.w.setInterval = ((orig) => (f, ms, ...a) => orig(f, ms === 20000 ? 50 : ms, ...a))(M.w.setInterval.bind(M.w));
+  const vistos = []; const orig = M.w.chrome.runtime.sendMessage; M.w.chrome.runtime.sendMessage = async (m) => { vistos.push(m.type); return orig(m); };
+  await encender(M); await espera(300);
+  assert.ok(vistos.includes('vivo'), 'no mandó el latido: ' + vistos.join(','));
+  M.boton().click(); await espera(150); const n = vistos.filter((t) => t === 'vivo').length; await espera(300);
+  assert.equal(vistos.filter((t) => t === 'vivo').length, n, 'siguió mandando el latido después de apagar');
   M.dom.window.close();
 });

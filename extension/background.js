@@ -40,6 +40,7 @@ async function manejar(msg) {
     try { const r = await conTiempo(SERVIDOR + '/salud', 1500); return { ok: r.ok, permiso }; }
     catch (e) { return { ok: false, permiso, error: String((e && e.message) || e) }; }
   }
+  if (msg.type === 'vivo') return { ok: true };      // latido: mientras se dobla, evita que el navegador apague la voz por inactividad
   if (msg.type === 'estado-voz') {
     const w = elTrabajador(); let voces = {};
     if (w) { const r = await alTrabajador({ tipo: 'estado' }); if (r.ok) voces = r.voces; }

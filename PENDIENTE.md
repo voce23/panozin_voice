@@ -5,6 +5,10 @@
 - [x] Voz neuronal dentro del navegador (Piper + ONNX Runtime Web), descarga opcional con SHA-256. Probada en Firefox ESR 153 real, sin ventana: descarga 63 MB en ~7 s, fabrica ~4,5× más rápido que el tiempo real, cabe en el hueco de cada frase (hasta 1,85×), coincide con Piper en Python.
 - [x] Licencia GPL-3.0 (por espeak-ng) y `NOTICES.md`.
 
+## Corregido tras la prueba real del creador (7-dic, video del Amazonas de 7:30)
+- [x] La voz se atrasaba frase tras frase (hasta 2,5 s, y se saltaron 2 frases): el audio duraba el 106 % de su hueco. Ahora la voz se pide al 95 % del hueco (`HUECO_VOZ`) y el freno del video es más fuerte (0,5×). Reproducidas 25 frases reales en Firefox: antes 7,5–8,8 s de retraso acumulado, ahora 0 s.
+- [x] Latido cada 20 s mientras se dobla, para que Firefox no apague la voz por inactividad (recargarla tarda 2,5 s).
+
 ## Firefox (primero)
 - [ ] **Prueba del creador en YouTube real** (nunca probada con la 1.0 ni con la voz natural): video largo, Short, video en español, modo automático, descarga de la voz desde la bienvenida.
 - [ ] Firefox sin la voz descargada: confirmar el aviso «Descargar la voz natural».

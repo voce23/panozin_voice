@@ -123,7 +123,7 @@
   }
 
   async function pedirAudio(c, libre) {
-    const r = await mensaje({ type: 'tts', via: S.via, texto: L.pronunciar(c.text), max: Number((libre * 1.08).toFixed(2)), voz: S.via === 'neuronal' ? aj.vozNeuronal : aj.vozLocal });   // un poco de margen: mejor llegar 0,3 s tarde (el video espera) que correr
+    const r = await mensaje({ type: 'tts', via: S.via, texto: L.pronunciar(c.text), max: Number((libre * L.HUECO_VOZ).toFixed(2)), voz: S.via === 'neuronal' ? aj.vozNeuronal : aj.vozLocal });   // la voz debe caber con holgura: si se pasa del hueco, el retraso se acumula
     if (!r || !r.ok) throw new Error((r && r.error) || 'sin respuesta de la voz local');
     const bin = atob(r.b64), bytes = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
     return await S.ctx.decodeAudioData(bytes.buffer);
@@ -150,7 +150,7 @@
     const sig = S.cues[S.idx];
     const esperandoAudio = S.esperando != null && t - S.esperando > 0.15;     // la frase ya tocaba y su audio aún no está listo
     const atrasada = (ocupada && sig && sig.start - t < 0.35) || esperandoAudio;
-    if (atrasada && !S.frenado) { S.rateOrig = v.playbackRate || 1; v.playbackRate = Math.max(0.5, S.rateOrig * 0.75); S.frenado = true; LOG('freno el video en ' + t.toFixed(1) + 's (la voz va atrasada)'); }
+    if (atrasada && !S.frenado) { S.rateOrig = v.playbackRate || 1; v.playbackRate = Math.max(0.25, S.rateOrig * 0.5); S.frenado = true; LOG('freno el video en ' + t.toFixed(1) + 's (la voz va atrasada)'); }
     else if (!atrasada && S.frenado) soltarVideo(v);
   }
   function soltarVideo(v) { if (v && S.frenado) v.playbackRate = S.rateOrig; S.frenado = false; }
@@ -253,6 +253,7 @@
     bajarVolumen(); document.documentElement.classList.toggle('doblaje-sin-subs', !aj.mostrarSubs);
     video.addEventListener('seeking', alSaltar);
     S.timer = setInterval(tick, 80);
+    if (S.motor === 'local' && S.via === 'neuronal') S.latido = setInterval(() => mensaje({ type: 'vivo' }), 20000);
     ponerClase('on');
     if (S.motor !== 'local' && S.avisoDescarga) mostrar('on', 'Doblando con la voz del navegador. Para una voz natural: menú de la extensión → «Descargar la voz natural».', 9000);
     else mostrar('on', 'Doblando al español (' + (S.motor === 'local' ? 'voz natural' : 'voz del navegador') + ')', 3500);
@@ -260,7 +261,7 @@
     frases.slice(0, 80).forEach((f) => LOG('  frase #' + f.i, f.start.toFixed(1) + 's', '(libre ' + f.libre.toFixed(1) + 's):', f.text));
   }
   function detener() {
-    clearInterval(S.timer); S.timer = null; S.activo = false;
+    clearInterval(S.timer); S.timer = null; clearInterval(S.latido); S.latido = null; S.activo = false;
     cancelarVoz(); pausarVoz(); S.pausado = false; soltarVideo(S.video); S.finAudio = 0;
     if (S.video) S.video.removeEventListener('seeking', alSaltar);
     subirVolumen(); S.volOrig = null; S.video = null; S.cues = []; S.pre.clear();

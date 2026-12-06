@@ -196,3 +196,7 @@ test('pronunciar: «Suscribir.» de la traducción automática se dice «Suscrí
   assert.equal(L.pronunciar('Suscribir: cada mapa esconde una historia.'), 'Suscríbete: cada mapa esconde una historia.');
   assert.equal(L.pronunciar('Es fácil suscribir a alguien.'), 'Es fácil suscribir a alguien.', 'no toca el verbo en medio de una frase');
 });
+
+test('HUECO_VOZ: la voz debe durar menos que su hueco (con más de 1 el retraso se acumula y se saltan frases)', () => {
+  assert.ok(L.HUECO_VOZ > 0.8 && L.HUECO_VOZ <= 0.97, String(L.HUECO_VOZ));
+});

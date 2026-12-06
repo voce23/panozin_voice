@@ -224,6 +224,9 @@
     return t;
   }
 
-  const API = { juntarCortas, resegmentar, pronunciar, sinTartamudeo, quitarSolape, limpiar, leerJson3, leerXml, leerSubtitulos, unir, preparar, leerSrt, estimarSegundos, primerIndice, elegirPista, urlSubtitulos, extraerObjeto, pistasDe, CARACTERES_POR_SEGUNDO };
+  // La voz debe durar menos que el hueco de su frase. Con 1,08 (un margen «para que no suene apurada») cada frase se pasaba un poco, el retraso se
+  // acumulaba (en un video real: 8 s a los 40 frases) y se saltaban frases. Con 0,95 la voz queda al ~94 % del hueco y el retraso no se acumula.
+  const HUECO_VOZ = 0.95;
+  const API = { HUECO_VOZ, juntarCortas, resegmentar, pronunciar, sinTartamudeo, quitarSolape, limpiar, leerJson3, leerXml, leerSubtitulos, unir, preparar, leerSrt, estimarSegundos, primerIndice, elegirPista, urlSubtitulos, extraerObjeto, pistasDe, CARACTERES_POR_SEGUNDO };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else raiz.DobLib = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
