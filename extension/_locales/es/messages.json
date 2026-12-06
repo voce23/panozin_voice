@@ -1,0 +1,5 @@
+{
+  "extName": { "message": "panozin_voice: doblaje al español" },
+  "extDescription": { "message": "Escucha en español los videos de YouTube: toma los subtítulos, YouTube los traduce y se dicen en voz alta. Gratis, sin límite y en Shorts." },
+  "actionTitle": { "message": "panozin_voice" }
+}

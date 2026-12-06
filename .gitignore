@@ -1,0 +1,6 @@
+node_modules
+dist/
+voz-avanzada/venv/
+voz-avanzada/voces/
+voz-avanzada/*.log
+__pycache__/

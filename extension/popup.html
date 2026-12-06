@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>panozin_voice</title><link rel="stylesheet" href="popup.css"></head>
+<body>
+  <h1>panozin_voice <small>doblaje al español</small></h1>
+  <p class="ayuda">Abre un video y pulsa el botón <b>ES</b> del reproductor (o <b>Alt+D</b>).</p>
+  <button id="alternar" class="grande">Doblar este video</button>
+  <button id="diag">Copiar diagnóstico (para reportar un error)</button>
+  <p class="estado" id="version"></p>
+
+  <label>Voz
+    <select id="motor">
+      <option value="navegador">Voz del navegador (la de siempre)</option>
+      <option value="auto">Voz local si está encendida (avanzado)</option>
+      <option value="local">Solo voz local (avanzado)</option>
+    </select>
+  </label>
+  <p id="local" class="estado">Voz local: comprobando…</p>
+  <button id="permiso" class="grande" hidden>Permitir la voz local</button>
+
+  <label>Voz local (solo en modo avanzado)
+    <select id="vozLocal">
+      <option value="kk-hombre">Hombre · Kokoro «alex» (más natural)</option>
+      <option value="kk-hombre2">Hombre · Kokoro «santa» (más natural)</option>
+      <option value="mx-hombre">Hombre · México</option>
+      <option value="es-hombre">Hombre · España</option>
+      <option value="es-hombre2">Hombre · España (más grave)</option>
+      <option value="mx-mujer">Mujer · México</option>
+      <option value="kk-mujer">Mujer · Kokoro «dora»</option>
+    </select>
+  </label>
+  <label>Voz del navegador <select id="vozNavegador"></select></label>
+  <label>Velocidad de la voz <output id="velocidadV"></output><input type="range" id="velocidad" min="0.8" max="1.5" step="0.05"></label>
+  <label>Volumen del video original <output id="volOriginalV"></output><input type="range" id="volOriginal" min="0" max="100" step="5"></label>
+  <label class="fila"><input type="checkbox" id="esperarVoz"> Frenar el video si la voz se atrasa</label>
+  <label class="fila"><input type="checkbox" id="mostrarSubs"> Mostrar los subtítulos de YouTube</label>
+  <label class="fila"><input type="checkbox" id="auto"> Doblar solo, al abrir un video</label>
+  <button id="probar">Probar la voz</button>
+  <script src="popup.js"></script>
+</body></html>
