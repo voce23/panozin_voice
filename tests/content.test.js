@@ -13,7 +13,7 @@ const JSON3_ES = JSON.stringify({ events: [
   { tStartMs: 20000, dDurationMs: 2000, segs: [{ utf8: 'Llegamos al final.' }] },
 ] });
 
-function montar({ pistas = [{ baseUrl: 'https://www.youtube.com/api/timedtext?v=abc123&lang=en&kind=asr', languageCode: 'en', kind: 'asr' }], ping = false, conCC = false, ajustes = {}, json3 = JSON3_ES, url = 'https://www.youtube.com/watch?v=abc123', exigePot = false, jugador = null } = {}) {
+function montar({ pistas = [{ baseUrl: 'https://www.youtube.com/api/timedtext?v=abc123&lang=en&kind=asr', languageCode: 'en', kind: 'asr' }], ping = false, neuronal = null, conCC = false, ajustes = {}, json3 = JSON3_ES, url = 'https://www.youtube.com/watch?v=abc123', exigePot = false, jugador = null } = {}) {
   const dom = new JSDOM(`<!doctype html><body><div id="movie_player"><video></video><div class="ytp-right-controls"></div>${conCC ? '<button class="ytp-subtitles-button" aria-pressed="false"></button>' : ''}</div></body>`, { url, runScripts: 'outside-only', pretendToBeVisual: true });
   VENTANAS.push(dom.window);
   const w = dom.window, R = { habladas: [], cancelados: 0, pausas: 0, buscados: [], audios: [], logs: [], tts: [], aMain: [] };
@@ -47,7 +47,7 @@ function montar({ pistas = [{ baseUrl: 'https://www.youtube.com/api/timedtext?v=
     createBufferSource() { return { connect() {}, start() { R.audios.push(Date.now()); this._t = setTimeout(() => this.onended && this.onended(), ((this.buffer && this.buffer.duration) || 0.03) * 1000); }, stop() { clearTimeout(this._t); setTimeout(() => this.onended && this.onended(), 0); } }; } };   // como un navegador: stop() también avisa que terminó
   const oyentes = [];
   w.chrome = { storage: { local: { get: async () => ({ ajustes }) }, onChanged: { addListener() {} } },
-    runtime: { onMessage: { addListener: (f) => oyentes.push(f) }, sendMessage: async (m) => { if (m.type === 'ping') return { ok: ping }; if (m.type === 'tts') { R.tts.push(m); return { ok: true, b64: 'UklGRg==', dur: 1 }; } return null; } } };
+    runtime: { onMessage: { addListener: (f) => oyentes.push(f) }, sendMessage: async (m) => { if (m.type === 'ping') return { ok: ping }; if (m.type === 'estado-voz') return { neuronal: { disponible: !!neuronal, voces: neuronal || {} }, servidor: ping, permiso: true }; if (m.type === 'tts') { R.tts.push(m); return { ok: true, b64: 'UklGRg==', dur: 1 }; } return null; } } };
   w.console.log = (...a) => R.logs.push(a.join(' '));
   w.eval(CODIGO);
   return { w, v, R, dom, boton: () => w.document.getElementById('doblaje-btn'), estado: () => (w.document.getElementById('doblaje-estado') || {}).textContent || '' };
@@ -90,7 +90,7 @@ test('al pausar, pausa la voz; al saltar, corta y sigue desde ahí', async () =>
 
 test('con la voz local encendida usa Piper, precarga y respeta el tiempo libre', async () => {
   const M = montar({ ajustes: { motor: 'auto' }, ping: true }); await encender(M);
-  assert.match(M.estado(), /voz natural local/);
+  assert.match(M.estado(), /voz natural/);
   M.v.paused = false; M.v.currentTime = 0.55; await espera(400);
   assert.equal(M.R.audios.length, 1, 'no sonó la voz local');
   assert.equal(M.R.habladas.length, 0, 'usó la voz del navegador');
@@ -202,5 +202,33 @@ test('por defecto no dobla solo: el modo automático hay que encenderlo', async 
   const M = montar();
   await espera(3600);
   assert.ok(!M.boton().classList.contains('on'), 'se encendió sin que nadie lo pidiera');
+  M.dom.window.close();
+});
+
+test('voz natural descargada: pide el audio con via «neuronal» y la voz elegida', async () => {
+  const M = montar({ neuronal: { 'n-hombre': true, 'n-mujer': true }, ajustes: { vozNeuronal: 'n-mujer' } }); await encender(M);
+  assert.match(M.estado(), /voz natural/);
+  M.v.paused = false; M.v.currentTime = 0.55; await espera(400);
+  assert.ok(M.R.tts.length >= 1, 'no pidió audio');
+  assert.ok(M.R.tts.every((m) => m.via === 'neuronal' && m.voz === 'n-mujer'), JSON.stringify(M.R.tts[0]));
+  assert.ok(M.R.audios.length >= 1, 'no sonó'); assert.equal(M.R.habladas.length, 0);
+  M.dom.window.close();
+});
+
+test('voz natural disponible pero sin descargar: dobla con la del navegador y avisa cómo descargarla', async () => {
+  const M = montar({ neuronal: {} }); await encender(M);
+  assert.match(M.estado(), /Descargar la voz natural/);
+  M.v.paused = false; M.v.currentTime = 0.55; await espera(400);
+  assert.equal(M.R.tts.length, 0); assert.ok(M.R.habladas.length >= 1, 'no habló el navegador');
+  M.dom.window.close();
+});
+
+test('si la voz natural falla 3 veces, sigue con la del navegador y lo dice', async () => {
+  const M = montar({ neuronal: { 'n-hombre': true } });
+  const orig = M.w.chrome.runtime.sendMessage; M.w.chrome.runtime.sendMessage = async (m) => (m.type === 'tts' ? { ok: false, error: 'se cayó' } : orig(m));
+  await encender(M); M.v.paused = false;
+  for (const t of [0.55, 3.05, 20.05]) { M.v.currentTime = t; await espera(1000); }
+  for (let i = 0; i < 60 && !/no responde/.test(M.estado()); i++) await espera(100);
+  assert.match(M.estado(), /no responde: sigo con la del navegador/);
   M.dom.window.close();
 });

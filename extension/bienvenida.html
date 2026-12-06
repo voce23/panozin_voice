@@ -15,6 +15,11 @@
   <p>No hay cuentas, ni anuncios, ni servidores nuestros. No se envía nada a nadie: solo se leen los subtítulos del video que estás viendo, en YouTube, y la voz la pone tu navegador.</p>
   <h2>Si el video no tiene subtítulos</h2>
   <p>No se puede doblar: la extensión no escucha el audio, solo lee los subtítulos.</p>
-  <h2>Voz más natural (opcional, modo avanzado)</h2>
-  <p>La voz del navegador depende de tu sistema: en Chrome, Windows y Mac suele sonar bien; en Firefox con Linux es más robótica. Quien quiera, puede instalar una voz neuronal local gratis (Kokoro/Piper) siguiendo la guía de la carpeta <code>voz-avanzada</code> del proyecto. No hace falta para usar la extensión.</p>
-</main></body></html>
+  <h2>Paso importante: la voz natural</h2>
+  <p>Con la voz del navegador ya funciona, pero en algunos sistemas (por ejemplo Firefox en Linux) suena robótica. Descarga una voz neuronal, gratis: pesa unos 63 MB, se baja <b>una sola vez</b> desde Hugging Face y después corre en tu computadora, sin internet. Puedes cambiar de voz en el menú de la extensión.</p>
+  <p id="neuronal" class="estado">Comprobando…</p>
+  <button id="descargar" class="grande" hidden>Descargar la voz natural (63 MB)</button>
+  <progress id="avance" max="100" value="0" hidden></progress>
+  <h2>Modo avanzado (opcional)</h2>
+  <p>Quien quiera aún más calidad puede instalar un servidor de voz local (Kokoro): mira la carpeta <code>voz-avanzada</code> del proyecto. No hace falta.</p>
+</main><script src="voz-ui.js"></script><script src="bienvenida.js"></script></body></html>

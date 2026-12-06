@@ -1,5 +1,5 @@
 const api = globalThis.browser ?? globalThis.chrome;
-const POR_DEFECTO = { motor: 'navegador', esperarVoz: true, vozLocal: 'kk-hombre', vozNavegador: '', velocidad: 1, volOriginal: 25, mostrarSubs: true, auto: false, destino: 'es' };
+const POR_DEFECTO = { motor: 'neuronal', vozNeuronal: 'n-hombre', esperarVoz: true, vozLocal: 'kk-hombre', vozNavegador: '', velocidad: 1, volOriginal: 25, mostrarSubs: true, auto: false, destino: 'es' };
 const $ = (id) => document.getElementById(id);
 let aj = { ...POR_DEFECTO };
 const guardar = () => api.storage.local.set({ ajustes: aj });
@@ -13,7 +13,7 @@ function llenarVoces() {
   sel.value = aj.vozNavegador || '';
 }
 function pintar() {
-  $('motor').value = aj.motor; $('vozLocal').value = aj.vozLocal; $('velocidad').value = aj.velocidad; $('velocidadV').textContent = '×' + Number(aj.velocidad).toFixed(2);
+  $('motor').value = aj.motor; $('vozNeuronal').value = aj.vozNeuronal; $('vozLocal').value = aj.vozLocal; $('velocidad').value = aj.velocidad; $('velocidadV').textContent = '×' + Number(aj.velocidad).toFixed(2);
   $('volOriginal').value = aj.volOriginal; $('volOriginalV').textContent = aj.volOriginal + ' %';
   $('mostrarSubs').checked = aj.mostrarSubs; $('esperarVoz').checked = aj.esperarVoz; $('auto').checked = aj.auto; llenarVoces();
 }
@@ -29,7 +29,9 @@ async function estadoLocal() {
   $('version').textContent = 'Versión ' + api.runtime.getManifest().version;
   const r = await api.storage.local.get('ajustes'); aj = { ...POR_DEFECTO, ...(r.ajustes || {}) }; pintar(); estadoLocal();
   speechSynthesis.onvoiceschanged = llenarVoces;
-  for (const id of ['motor', 'vozLocal', 'vozNavegador']) $(id).addEventListener('change', () => { aj[id] = $(id).value; guardar(); });
+  let vozUI = null;
+  for (const id of ['motor', 'vozNeuronal', 'vozLocal', 'vozNavegador']) $(id).addEventListener('change', () => { aj[id] = $(id).value; guardar(); if (id === 'vozNeuronal' && vozUI) vozUI.pintar(); });
+  vozUI = VozUI({ estado: $('neuronal'), boton: $('descargar'), avance: $('avance'), clave: () => aj.vozNeuronal });
   $('velocidad').addEventListener('input', () => { aj.velocidad = Number($('velocidad').value); $('velocidadV').textContent = '×' + aj.velocidad.toFixed(2); guardar(); });
   $('volOriginal').addEventListener('input', () => { aj.volOriginal = Number($('volOriginal').value); $('volOriginalV').textContent = aj.volOriginal + ' %'; guardar(); });
   for (const id of ['mostrarSubs', 'auto', 'esperarVoz']) $(id).addEventListener('change', () => { aj[id] = $(id).checked; guardar(); });
@@ -49,8 +51,14 @@ async function estadoLocal() {
   $('probar').addEventListener('click', async () => {
     const frase = 'Hola. Así suena la voz que doblará tus videos al español.';
     if (aj.motor !== 'navegador') {
-      const r = await api.runtime.sendMessage({ type: 'tts', texto: frase, voz: aj.vozLocal }).catch(() => null);
-      if (r && r.ok) { const ctx = new AudioContext(); const bin = atob(r.b64), b = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i); const buf = await ctx.decodeAudioData(b.buffer); const s = ctx.createBufferSource(); s.buffer = buf; s.connect(ctx.destination); s.start(); return; }
+      const e = await api.runtime.sendMessage({ type: 'estado-voz' }).catch(() => null);
+      const via = aj.motor !== 'local' && e && e.neuronal && e.neuronal.voces[aj.vozNeuronal] ? 'neuronal' : (aj.motor !== 'neuronal' && e && e.servidor ? 'servidor' : null);
+      if (via) {
+        $('probar').textContent = 'Preparando…';
+        const r = await api.runtime.sendMessage({ type: 'tts', via, texto: frase, voz: via === 'neuronal' ? aj.vozNeuronal : aj.vozLocal }).catch(() => null);
+        $('probar').textContent = 'Probar la voz';
+        if (r && r.ok) { const ctx = new AudioContext(); const bin = atob(r.b64), b = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i); const buf = await ctx.decodeAudioData(b.buffer); const s = ctx.createBufferSource(); s.buffer = buf; s.connect(ctx.destination); s.start(); return; }
+      }
     }
     const u = new SpeechSynthesisUtterance(frase); const vs = speechSynthesis.getVoices().filter((v) => /^es/i.test(v.lang));
     const v = vs.find((x) => x.voiceURI === aj.vozNavegador) || vs[0]; if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'es-MX'; u.rate = aj.velocidad; speechSynthesis.speak(u);

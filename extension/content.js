@@ -8,7 +8,7 @@
   const LOG = (...a) => { console.log('[Doblaje]', ...a); REG.push(new Date().toISOString().slice(11, 19) + ' ' + a.map((x) => (typeof x === 'string' ? x : JSON.stringify(x))).join(' ')); if (REG.length > 400) REG.shift(); };
 
   // ───────── ajustes (los cambia el menú de la extensión)
-  const POR_DEFECTO = { motor: 'navegador', esperarVoz: true, vozLocal: 'kk-hombre', vozNavegador: '', velocidad: 1, volOriginal: 25, mostrarSubs: true, auto: false, destino: 'es' };
+  const POR_DEFECTO = { motor: 'neuronal', vozNeuronal: 'n-hombre', esperarVoz: true, vozLocal: 'kk-hombre', vozNavegador: '', velocidad: 1, volOriginal: 25, mostrarSubs: true, auto: false, destino: 'es' };
   let aj = { ...POR_DEFECTO };
   const cargarAjustes = async () => { try { const r = await api.storage.local.get('ajustes'); aj = { ...POR_DEFECTO, ...(r.ajustes || {}) }; } catch (_) {} };
   api.storage.onChanged.addListener((c) => { if (c.ajustes) { aj = { ...POR_DEFECTO, ...(c.ajustes.newValue || {}) }; if (S.activo) aplicarAjustesVivos(); } });
@@ -123,7 +123,7 @@
   }
 
   async function pedirAudio(c, libre) {
-    const r = await mensaje({ type: 'tts', texto: L.pronunciar(c.text), max: Number((libre * 1.08).toFixed(2)), voz: aj.vozLocal });   // un poco de margen: mejor llegar 0,3 s tarde (el video espera) que correr
+    const r = await mensaje({ type: 'tts', via: S.via, texto: L.pronunciar(c.text), max: Number((libre * 1.08).toFixed(2)), voz: S.via === 'neuronal' ? aj.vozNeuronal : aj.vozLocal });   // un poco de margen: mejor llegar 0,3 s tarde (el video espera) que correr
     if (!r || !r.ok) throw new Error((r && r.error) || 'sin respuesta de la voz local');
     const bin = atob(r.b64), bytes = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
     return await S.ctx.decodeAudioData(bytes.buffer);
@@ -156,7 +156,7 @@
   function soltarVideo(v) { if (v && S.frenado) v.playbackRate = S.rateOrig; S.frenado = false; }
   function fallaLocal(e) {
     LOG('voz local:', e && e.message || e); S.fallos++;
-    if (S.fallos >= 3 && aj.motor === 'auto' && S.motor === 'local') { S.motor = 'navegador'; mostrar('cargando', 'La voz local no responde: sigo con la del navegador.', 5000); }
+    if (S.fallos >= 3 && aj.motor !== 'local' && S.motor === 'local') { S.motor = 'navegador'; mostrar('cargando', 'La voz natural no responde: sigo con la del navegador.', 5000); }
   }
   function decir(c) {
     const v = S.video; if (!v) return;
@@ -194,11 +194,19 @@
 
   // ───────── encender y apagar
   async function elegirMotor() {
+    S.via = null; S.avisoDescarga = false;
     if (aj.motor === 'navegador') return 'navegador';
+    if (aj.motor !== 'local') {                   // «neuronal» (de serie) o «auto»: primero la voz natural ya descargada
+      const e = await mensaje({ type: 'estado-voz' });
+      if (e && e.neuronal && e.neuronal.voces && e.neuronal.voces[aj.vozNeuronal]) { S.via = 'neuronal'; return 'local'; }
+      if (aj.motor === 'auto' && e && e.servidor) { S.via = 'servidor'; return 'local'; }
+      if (e && e.neuronal && e.neuronal.disponible) S.avisoDescarga = true;
+      return 'navegador';
+    }
     const r = await mensaje({ type: 'ping' });
-    if (r && r.ok) return 'local';
+    if (r && r.ok) { S.via = 'servidor'; return 'local'; }
     if (r && r.permiso === false) S.avisoPermiso = true;
-    return aj.motor === 'local' ? 'local-caido' : 'navegador';
+    return 'local-caido';
   }
   async function iniciar(solo = false) {
     if (S.activo) return;
@@ -246,9 +254,9 @@
     video.addEventListener('seeking', alSaltar);
     S.timer = setInterval(tick, 80);
     ponerClase('on');
-    if (S.motor !== 'local' && S.avisoPermiso) mostrar('on', 'Doblando con la voz del navegador. (Opcional: menú de la extensión → «Permitir la voz local».)', 9000);
-    else mostrar('on', 'Doblando al español (' + (S.motor === 'local' ? 'voz natural local' : 'voz del navegador') + ')', 3500);
-    LOG('listo:', frases.length, 'frases · motor', S.motor, '· voz', aj.vozLocal, '· video', id);
+    if (S.motor !== 'local' && S.avisoDescarga) mostrar('on', 'Doblando con la voz del navegador. Para una voz natural: menú de la extensión → «Descargar la voz natural».', 9000);
+    else mostrar('on', 'Doblando al español (' + (S.motor === 'local' ? 'voz natural' : 'voz del navegador') + ')', 3500);
+    LOG('listo:', frases.length, 'frases · motor', S.motor, S.via || '', '· voz', S.via === 'neuronal' ? aj.vozNeuronal : aj.vozLocal, '· video', id);
     frases.slice(0, 80).forEach((f) => LOG('  frase #' + f.i, f.start.toFixed(1) + 's', '(libre ' + f.libre.toFixed(1) + 's):', f.text));
   }
   function detener() {

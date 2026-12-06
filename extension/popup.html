@@ -9,25 +9,23 @@
 
   <label>Voz
     <select id="motor">
-      <option value="navegador">Voz del navegador (la de siempre)</option>
-      <option value="auto">Voz local si está encendida (avanzado)</option>
-      <option value="local">Solo voz local (avanzado)</option>
+      <option value="neuronal">Natural, dentro del navegador (recomendada)</option>
+      <option value="navegador">Voz del navegador</option>
+      <option value="auto">Natural; si no, servidor local (avanzado)</option>
+      <option value="local">Solo servidor local (avanzado)</option>
     </select>
   </label>
-  <p id="local" class="estado">Voz local: comprobando…</p>
-  <button id="permiso" class="grande" hidden>Permitir la voz local</button>
+  <label>Voz natural
+    <select id="vozNeuronal">
+      <option value="n-hombre">Hombre · México</option>
+      <option value="n-mujer">Mujer · México</option>
+      <option value="n-hombre-es">Hombre · España</option>
+    </select>
+  </label>
+  <p id="neuronal" class="estado">Voz natural: comprobando…</p>
+  <button id="descargar" class="grande" hidden>Descargar la voz natural (63 MB, una sola vez)</button>
+  <progress id="avance" max="100" value="0" hidden></progress>
 
-  <label>Voz local (solo en modo avanzado)
-    <select id="vozLocal">
-      <option value="kk-hombre">Hombre · Kokoro «alex» (más natural)</option>
-      <option value="kk-hombre2">Hombre · Kokoro «santa» (más natural)</option>
-      <option value="mx-hombre">Hombre · México</option>
-      <option value="es-hombre">Hombre · España</option>
-      <option value="es-hombre2">Hombre · España (más grave)</option>
-      <option value="mx-mujer">Mujer · México</option>
-      <option value="kk-mujer">Mujer · Kokoro «dora»</option>
-    </select>
-  </label>
   <label>Voz del navegador <select id="vozNavegador"></select></label>
   <label>Velocidad de la voz <output id="velocidadV"></output><input type="range" id="velocidad" min="0.8" max="1.5" step="0.05"></label>
   <label>Volumen del video original <output id="volOriginalV"></output><input type="range" id="volOriginal" min="0" max="100" step="5"></label>
@@ -35,5 +33,23 @@
   <label class="fila"><input type="checkbox" id="mostrarSubs"> Mostrar los subtítulos de YouTube</label>
   <label class="fila"><input type="checkbox" id="auto"> Doblar solo, al abrir un video</label>
   <button id="probar">Probar la voz</button>
+
+  <details>
+    <summary>Modo avanzado: servidor de voz local</summary>
+    <p id="local" class="estado">Voz local: comprobando…</p>
+    <button id="permiso" class="grande" hidden>Permitir la voz local</button>
+    <label>Voz del servidor
+      <select id="vozLocal">
+        <option value="kk-hombre">Hombre · Kokoro «alex»</option>
+        <option value="kk-hombre2">Hombre · Kokoro «santa»</option>
+        <option value="mx-hombre">Hombre · México (Piper)</option>
+        <option value="es-hombre">Hombre · España (Piper)</option>
+        <option value="es-hombre2">Hombre · España, más grave (Piper)</option>
+        <option value="mx-mujer">Mujer · México (Piper)</option>
+        <option value="kk-mujer">Mujer · Kokoro «dora»</option>
+      </select>
+    </label>
+  </details>
+  <script src="voz-ui.js"></script>
   <script src="popup.js"></script>
 </body></html>

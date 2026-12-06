@@ -2,7 +2,7 @@
   "name": "panozin-voice",
   "version": "1.0.0",
   "private": true,
-  "license": "MIT",
+  "license": "GPL-3.0-or-later",
   "description": "panozin_voice: doblaje de YouTube al español (extensión para Firefox y Chrome), gratis",
   "scripts": {
     "test": "node --test tests/*.test.js",
